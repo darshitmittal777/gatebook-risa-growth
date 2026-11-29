@@ -421,6 +421,14 @@ const keys=[
 const miss='The available records do not support that answer. The workbook contains campaign activity, registrations and verified admissions. It has no survey of motives or demographic breakdown. Specify a measured field or a test that would collect it.';
 function answer(raw){
  const q=normalizeDates(raw).toLowerCase(), dates=q.match(/20\d\d-\d\d-\d\d/g)||[];
+ const help='I can compare campaigns, check budgets and targets, explain the attendance forecast, and draft a task for you to review. I can also answer questions about the original workbook by date.\n\nTry “Which Delhi campaign should we pause?”, then “Who owns it?” Or ask “Compare historical show rates for partnerships and paid social.”';
+ const conversational=q.replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(/^(hi|hey|hello|hiya|hey there|hello there|good morning|good afternoon|good evening)( (analyst|gatebook))?$/.test(conversational)){
+   return {text:'Hi! What would you like to check about the festival? Ask “What can you do?” for examples.'};
+ }
+ if(/^(help|menu|examples|what can (you|u) do( for me)?|what do you do|how (can|do) (i|we) use (this|you|the analyst)|what (can|should) i ask( you)?|what questions can (i ask|you answer)|how can you help( me)?|show me what you can do)$/.test(conversational)){
+   return {text:help};
+ }
  if(/what does|define |definition of|meaning of|field guide/.test(q)){
  const v=encode(q),rank=fieldIndex.map(r=>({r,score:r.vec.reduce((a,x,i)=>a+x*v[i],0)+(q.includes(r.field.toLowerCase())?.6:0)})).sort((a,b)=>b.score-a.score);
  if(rank[0].score<.42)return {text:miss};
